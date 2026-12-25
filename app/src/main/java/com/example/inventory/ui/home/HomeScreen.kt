@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventory.InventoryTopAppBar
 import com.example.inventory.R
+import com.example.inventory.data.Category
 import com.example.inventory.data.CategoryIconsOption
 import com.example.inventory.data.Item
 import com.example.inventory.ui.AppViewModelProvider
@@ -110,7 +111,7 @@ fun HomeScreen(
 
 @Composable
 private fun HomeBody(
-    itemList: List<Item>,
+    itemList: List<ItemWithCategory>,
     onItemClick: (Int) -> Unit,
     onNavigateToCategories: () -> Unit,
     modifier: Modifier = Modifier,
@@ -137,7 +138,7 @@ private fun HomeBody(
             } else {
                 InventoryList(
                     itemList = itemList,
-                    onItemClick = { onItemClick(it.id) },
+                    onItemClick = { onItemClick(it.item.id) },
                     contentPadding = contentPadding,
                     modifier = Modifier.padding(horizontal = dimensionResource(id = R.dimen.padding_small))
                 )
@@ -177,8 +178,8 @@ private fun HomeBody(
 
 @Composable
 private fun InventoryList(
-    itemList: List<Item>,
-    onItemClick: (Item) -> Unit,
+    itemList: List<ItemWithCategory>,
+    onItemClick: (ItemWithCategory) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
@@ -186,7 +187,7 @@ private fun InventoryList(
         modifier = modifier,
         contentPadding = contentPadding
     ) {
-        items(items = itemList, key = { it.id }) { item ->
+        items(items = itemList, key = { it.item.id }) { item ->
             InventoryItem(itemWithCategory = item,
                 modifier = Modifier
                     .padding(dimensionResource(id = R.dimen.padding_small))
@@ -198,7 +199,7 @@ private fun InventoryList(
 
 @Composable
 private fun InventoryItem(
-    itemWithCategory: Item, modifier: Modifier = Modifier
+    itemWithCategory: ItemWithCategory, modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier, elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -211,12 +212,12 @@ private fun InventoryItem(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = itemWithCategory.name,
+                    text = itemWithCategory.item.name,
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = itemWithCategory.formatedPrice(),
+                    text = itemWithCategory.item.formatedPrice(),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -225,16 +226,19 @@ private fun InventoryItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.in_stock, itemWithCategory.quantity),
+                    text = stringResource(R.string.in_stock, itemWithCategory.item.quantity),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(Modifier.weight(1f))
 
-                Icon(
-                    imageVector = CategoryIconsOption.fromId(itemWithCategory.categoryId).icon, // TODO: из репозитория
-                    contentDescription = stringResource(R.string.category_entry_title),
-                    modifier = modifier
-                )
+                if (itemWithCategory.item.categoryId != 0 && itemWithCategory.category != null) {
+                    Icon(
+                        imageVector = CategoryIconsOption.fromKey(itemWithCategory.category.iconKey).icon,
+                        contentDescription = stringResource(R.string.category_entry_title),
+                        modifier = modifier
+                    )
+                }
+
             }
         }
     }
@@ -245,9 +249,9 @@ private fun InventoryItem(
 fun HomeBodyPreview() {
     InventoryTheme {
         HomeBody(listOf(
-            Item(1, "Cherry", 100.0, 0),
-            Item(2, "Berries", 50.0, 120),
-            Item(3, "Placeholder", 1.30, 2400),
+            ItemWithCategory(Item(1, "Cherry", 100.0, 0, categoryId = 3), Category(id = 3, name = "cart", iconKey = "cart")),
+          //  Item(2, "Berries", 50.0, 120),
+         //   Item(3, "Placeholder", 1.30, 2400),
         ), onItemClick = {}, onNavigateToCategories = {})
     }
 }
@@ -260,12 +264,12 @@ fun HomeBodyEmptyListPreview() {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun InventoryItemPreview() {
-    InventoryTheme {
-        InventoryItem(
-            Item(3, "Placeholder", 451.30, 2400, categoryId = 123),
-        )
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun InventoryItemPreview() {
+//    InventoryTheme {
+//        InventoryItem(
+//            Item(3, "Placeholder", 451.30, 2400, categoryId = 123),
+//        )
+//    }
+//}

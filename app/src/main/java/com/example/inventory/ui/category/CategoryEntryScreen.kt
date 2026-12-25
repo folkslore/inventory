@@ -156,7 +156,7 @@ fun CategoryInputForm(
 
 @Composable
 fun CategorySelectorRow(
-    selectedIconKey: String,//
+    selectedIconKey: String,
     onIconSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {

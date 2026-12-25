@@ -229,7 +229,18 @@ private fun PresentCategoryItem(
                 style = MaterialTheme.typography.titleLarge
             )
         }
+    }
+}
 
+@Preview(showBackground = true)
+@Composable
+fun CategoriesBodyEmptyListPreview() {
+    InventoryTheme {
+        CategoriesBody(
+            listOf(),
+            onCategoryClick = {},
+            onNavigateToHome = {}
+        )
     }
 }
 
@@ -239,7 +250,10 @@ fun CategoriesBodyPreview() {
     InventoryTheme {
         CategoriesBody(
             listOf(
-                Category(id = 0, name = "Cars", iconKey = "car")
-        ), onCategoryClick = {}, onNavigateToHome = {})
+                Category(id = 0, name = "Cars", iconKey = "car"),
+                Category(id = 1, name = "Cars", iconKey = "car"),
+                Category(id = 2, name = "Cars", iconKey = "car")
+            ), onCategoryClick = {}, onNavigateToHome = {}
+        )
     }
 }

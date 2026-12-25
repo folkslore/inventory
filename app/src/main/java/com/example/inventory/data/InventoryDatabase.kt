@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 // для предоставления одного одного Dao (объекта доступа к БД)
 @Database(
     entities = [Item::class, Category::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class InventoryDatabase : RoomDatabase() {

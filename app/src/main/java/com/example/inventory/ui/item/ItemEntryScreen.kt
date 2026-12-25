@@ -1,20 +1,26 @@
 package com.example.inventory.ui.item
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,7 +28,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -34,10 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventory.InventoryTopAppBar
 import com.example.inventory.R
+import com.example.inventory.data.Category
 import com.example.inventory.data.CategoryIconsOption
 import com.example.inventory.ui.AppViewModelProvider
 import com.example.inventory.ui.navigation.NavigationDestination
-import com.example.inventory.ui.theme.InventoryTheme
 import kotlinx.coroutines.launch
 import java.util.Currency
 import java.util.Locale
@@ -56,6 +65,7 @@ fun ItemEntryScreen(
     viewModel: ItemEntryViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val categoriesList by viewModel.categoriesList.collectAsState()
     val context = LocalContext.current
 
     Scaffold(
@@ -69,6 +79,7 @@ fun ItemEntryScreen(
     ) { innerPadding ->
         ItemEntryBody(
             itemUiState = viewModel.itemUiState,
+            categoriesList = categoriesList,
             onItemValueChange = viewModel::updateUiState, // onItemValueChange = { newItemDetails -> viewModel.updateUiState(newItemDetails) }
             onSaveClick = {
                 coroutineScope.launch {
@@ -92,6 +103,7 @@ fun ItemEntryScreen(
 @Composable
 fun ItemEntryBody(
     itemUiState: ItemUiState,
+    categoriesList: List<Category>,
     onItemValueChange: (ItemDetails) -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -102,6 +114,7 @@ fun ItemEntryBody(
     ) {
         ItemInputForm(
             itemDetails = itemUiState.itemDetails,
+            categoriesList = categoriesList,
             onValueChange = onItemValueChange,
             modifier = Modifier.fillMaxWidth()
         )
@@ -119,6 +132,7 @@ fun ItemEntryBody(
 @Composable
 fun ItemInputForm(
     itemDetails: ItemDetails,
+    categoriesList: List<Category>,
     modifier: Modifier = Modifier,
     onValueChange: (ItemDetails) -> Unit = {},
     enabled: Boolean = true
@@ -170,12 +184,19 @@ fun ItemInputForm(
             singleLine = true
         )
 
-//        SelectorRow(
-//            selectedIconId = itemDetails.categoryId,
-//            onIconSelected = { newId ->
-//                onValueChange(itemDetails.copy(categoryId = newId))
-//            }
-//        )
+        LazyRow(
+            modifier = modifier.fillMaxWidth()
+        ) {
+        items(items = categoriesList, key = { it.id }) { category ->
+            PresentCategoryItem(
+                category = category,
+                selectedCategory = itemDetails.categoryId,
+                onClick = { pressedCategoryId -> onValueChange(itemDetails.copy(categoryId = pressedCategoryId))}, // 2. забрать переданное снизу значение + колбэк - нужно забросить новый объект обратно во view-модель
+                modifier = Modifier
+                    .padding(dimensionResource(id = R.dimen.padding_small))
+            )
+        }
+    }
 
         if (enabled) {
             Text(
@@ -186,46 +207,82 @@ fun ItemInputForm(
     }
 }
 
-//@Composable
-//fun SelectorRow(
-//    selectedIconId: Int,//
-//    onIconSelected: (Int) -> Unit,
-//    modifier: Modifier = Modifier
-//) {
-//    Column(modifier = modifier.fillMaxWidth()) {
-//        Text(
-//            text = "Select an icon",
-//            style = MaterialTheme.typography.labelLarge,
-//            modifier = Modifier.padding(bottom = 8.dp)
-//        )
-//        Row(
-//            horizontalArrangement = Arrangement.spacedBy(12.dp),
-//            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-//        ) {
-//            CategoryIconsOption.entries.forEach { option ->
-//                val isSelected = option.id == selectedIconId
-//                FilledIconToggleButton(
-//                    checked = isSelected,
-//                    onCheckedChange = { onIconSelected(option.id) }
-//                ) {
-//                    Icon(
-//                        imageVector = option.icon,
-//                        contentDescription = null
-//                    )
-//                }
-//            }
-//        }
-//    }
-//}
+@Composable
+private fun PresentCategoryItem(
+    category: Category,
+    onClick: (Int) -> Unit,
+    selectedCategory: Int = -1,
+    modifier: Modifier = Modifier
+) {
+    val isSelected = category.id == selectedCategory
+    Card(
+        onClick = { onClick(category.id) }, // 1. колбэк - отдать id наверх
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+        ),
+        border = if (isSelected) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    top = 15.dp,
+                    start = 15.dp,
+                    bottom = 15.dp,
+                    end = 20.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = CategoryIconsOption.fromKey(category.iconKey).icon,
+                contentDescription = stringResource(R.string.category_entry_title),
+                modifier = modifier
+            )
+            Text(
+                text = category.name,
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
+    }
+}
 
 @Preview(showBackground = true)
 @Composable
 private fun ItemEntryScreenPreview() {
-    InventoryTheme {
-        ItemEntryBody(itemUiState = ItemUiState(
+    ItemEntryBody(
+        itemUiState = ItemUiState(
             ItemDetails(
                 name = "Item name", price = "10.00", quantity = "5"
-            )
-        ), onItemValueChange = {}, onSaveClick = {})
-    }
+            ),
+        ),
+        listOf(
+            Category(id = 0, name = "Groceries", "cart"),
+            Category(id = 1, name = "Mail", "mail"),
+            Category(id = 2, name = "Vehicle equipment", "car"),
+            Category(id = 3, name = "Mail", "mail"),
+            Category(id = 4, name = "Vehicle equipment", "car"),
+            Category(id = 5, name = "Mail", "mail"),
+            Category(id = 6, name = "Vehicle equipment", "car")
+        ),
+        onItemValueChange = {},
+        onSaveClick = {})
+}
+
+@Preview
+@Composable
+private fun CategoryEntryScreenPreview() {
+    PresentCategoryItem(
+        Category(id = 0, name = "Test", "cart"),
+        onClick = {}
+    )
 }

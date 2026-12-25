@@ -11,5 +11,5 @@ data class Item(
     val name: String,
     val price: Double,
     val quantity: Int,
-    val categoryId: Int = 0 // Поставим id иконки по умолчанию
+    val categoryId: Int = -1
 )

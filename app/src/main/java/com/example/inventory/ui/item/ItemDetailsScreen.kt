@@ -44,7 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventory.InventoryTopAppBar
 import com.example.inventory.R
-import com.example.inventory.data.CategoryIconsOption
+import com.example.inventory.data.Category
 import com.example.inventory.data.Item
 import com.example.inventory.ui.AppViewModelProvider
 import com.example.inventory.ui.navigation.NavigationDestination
@@ -128,7 +128,9 @@ fun ItemDetailsBody(
     ) {
         var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
         ItemDetails(
-            item = itemDetailsUiState.itemDetails.toItem(), modifier = Modifier.fillMaxWidth()
+            item = itemDetailsUiState.itemDetails.toItem(),
+            category = itemDetailsUiState.categoryDetails,
+            modifier = Modifier.fillMaxWidth()
         )
         Button(
             onClick = onSellItem,
@@ -159,7 +161,11 @@ fun ItemDetailsBody(
 }
 
 @Composable
-fun ItemDetails(item: Item, modifier: Modifier) {
+fun ItemDetails(
+    item: Item,
+    category: Category?,
+    modifier: Modifier
+) {
     Card(
         modifier = modifier, colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -204,7 +210,7 @@ fun ItemDetails(item: Item, modifier: Modifier) {
             )
             ItemDetailsRow(
                 labelResID = R.string.category,
-                itemDetail = CategoryIconsOption.fromId(item.categoryId).key, //НЕТ
+                itemDetail = category?.name ?: "-",
                 modifier = Modifier.padding(
                     horizontal = dimensionResource(
                         id = R.dimen

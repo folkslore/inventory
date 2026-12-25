@@ -20,29 +20,34 @@ object AppViewModelProvider {
         initializer {
             ItemEditViewModel(
                 this.createSavedStateHandle(),
-                inventoryApplication().container.itemsRepository
+                inventoryApplication().container.itemsRepository,
+                inventoryApplication().container.categoriesRepository
             )
-        }// inventoryApplication().container.categoriesRepository
-
+        }
         // Инициализатор для ItemEntryViewModel - создание карточки
         initializer {
-            ItemEntryViewModel(inventoryApplication().container.itemsRepository)
-        }// inventoryApplication().container.categoriesRepository
+            ItemEntryViewModel(
+                inventoryApplication().container.itemsRepository,
+                inventoryApplication().container.categoriesRepository
+            )
+        }
 
         // Инициализатор для ItemDetailsViewModel - просмотр деталей
         initializer {
             ItemDetailsViewModel(
                 this.createSavedStateHandle(),
-                inventoryApplication().container.itemsRepository
+                inventoryApplication().container.itemsRepository,
+                inventoryApplication().container.categoriesRepository
             )
-        }// inventoryApplication().container.categoriesRepository
+        }
 
         // Инициализатор для HomeViewModel
         initializer {
             HomeViewModel(
-                inventoryApplication().container.itemsRepository
+                inventoryApplication().container.itemsRepository,
+                inventoryApplication().container.categoriesRepository
             )
-        }// inventoryApplication().container.categoriesRepository
+        }
 
         // Инициализатор для CategoryViewModel
         initializer {
